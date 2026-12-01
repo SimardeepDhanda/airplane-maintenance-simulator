@@ -1,16 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { fetchHealth } from "@/lib/api/health";
+import { useHealth } from "@/lib/api/use-health";
 
 type Indicator = { label: string; tone: string; detail: string };
 
 export function ApiStatus() {
-  const { data, isPending, isError } = useQuery({
-    queryKey: ["health"],
-    queryFn: ({ signal }) => fetchHealth(signal),
-    refetchInterval: 30_000,
-  });
+  const { data, isPending, isError } = useHealth();
 
   let indicator: Indicator;
   if (isPending) {

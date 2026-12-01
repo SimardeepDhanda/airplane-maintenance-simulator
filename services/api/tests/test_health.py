@@ -30,3 +30,8 @@ def test_openapi_documents_health_contract(client_without_db: TestClient) -> Non
         "database",
         "version",
     ]
+
+
+def test_ping_answers_without_database(client_without_db: TestClient) -> None:
+    assert client_without_db.get("/ping").json() == {"status": "ok"}
+    assert client_without_db.head("/ping").status_code == 200
