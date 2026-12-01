@@ -47,7 +47,9 @@ make migrate seed DATABASE_URL='postgresql://USER:PASSWORD@HOST/DB?sslmode=requi
 
 Free-tier behaviour to expect:
 - The service sleeps after about 15 minutes idle, and the first request after that takes roughly a
-  minute to wake. The web app shows its loading state, then retries (5xx and network errors only).
+  minute to wake. Step 5 keeps it awake. If it does sleep, the web app shows a "Waking up the
+  simulator" banner with placeholders instead of errors, and reloads the data once `/health`
+  answers.
 - 512 MB RAM. Measured locally, the API process uses about 250 MB resident after serving every
   endpoint and a solve.
 - Scenario solves run in-process as background tasks. CP-SAT uses a single worker and a time limit
@@ -60,9 +62,25 @@ Free-tier behaviour to expect:
    The browser reads it, and it is baked in at build time, so redeploy after changing it.
 3. Deploy, then put the Vercel URL in the API's `CORS_ORIGINS`.
 
+## 5. Keep the API awake (UptimeRobot, free)
+
+A free monitor that requests the API every 5 minutes stops Render from putting it to sleep, so
+visitors never wait for a cold start. Point it at `/ping`, not `/health`: `/ping` never touches the
+database, so Neon can still suspend when nobody is using the app and stays within its free compute
+hours. One always-on service (about 744 hours a month) fits in Render's 750 free instance hours per
+workspace, as long as no other free Render service is running.
+
+1. Sign up at [uptimerobot.com](https://uptimerobot.com) (free plan, no card).
+2. **New monitor** → type **HTTP(s)**, URL `https://<api>.onrender.com/ping`, interval **5 minutes**.
+3. Save. The monitor turns green within a few minutes, and it emails you if the API goes down.
+
+[cron-job.org](https://cron-job.org) works the same way if you prefer it: a job that GETs
+`/ping` every 10 minutes.
+
 ## Checks after deploying
 
 ```bash
+curl https://<api>/ping                         # {"status":"ok"}  (no database)
 curl https://<api>/health                       # {"status":"ok","database":"ok",…}
 curl https://<api>/api/v1/fleet/summary          # 20 aircraft, model version
 PLAYWRIGHT_BASE_URL=https://<web> NEXT_PUBLIC_API_URL=https://<api> pnpm --filter web e2e

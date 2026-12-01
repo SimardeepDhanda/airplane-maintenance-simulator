@@ -1,6 +1,7 @@
 "use client";
 
 import { ApiError } from "@/lib/api/client";
+import { useHealth } from "@/lib/api/use-health";
 
 export function Skeleton({ className = "h-48" }: { className?: string }) {
   return <div aria-hidden className={`bg-raised/70 animate-pulse rounded-sm ${className}`} />;
@@ -16,6 +17,7 @@ export function Loading({ label, className }: { label: string; className?: strin
 
 export function QueryError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const api = error instanceof ApiError ? error : null;
+  const apiAwake = useHealth().data !== undefined;
   if (api?.code === "not_seeded") {
     return (
       <div role="alert" className="border-line text-fg-muted rounded-sm border px-4 py-6 text-sm">
@@ -30,6 +32,9 @@ export function QueryError({ error, onRetry }: { error: unknown; onRetry: () => 
   }
   // A 4xx (e.g. unknown engine id) won't change on retry.
   const retryable = !api || api.status === 0 || api.status >= 500;
+  // The API has not answered yet (asleep on its free host). The warm-up banner explains the wait
+  // and refetches once it is up, so keep showing a placeholder rather than an error.
+  if (retryable && !apiAwake) return <Loading label="data" />;
   const message =
     api?.code === "unreachable" ? "API unreachable" : (api?.message ?? "Request failed");
   return (
