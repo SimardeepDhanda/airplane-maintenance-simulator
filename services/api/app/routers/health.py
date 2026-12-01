@@ -8,6 +8,17 @@ from app.schemas import HealthResponse
 router = APIRouter(tags=["health"])
 
 
+@router.api_route("/ping", methods=["GET", "HEAD"])
+def ping() -> dict[str, str]:
+    """Liveness only: never touches the database.
+
+    Uptime monitors hit this every few minutes to keep the free Render instance awake. Using
+    /health for that would also keep the Neon database awake around the clock and spend its
+    free compute hours. HEAD is accepted because some monitors default to it.
+    """
+    return {"status": "ok"}
+
+
 @router.get(
     "/health",
     response_model=HealthResponse,

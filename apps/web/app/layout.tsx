@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { SideNav } from "@/components/layout/side-nav";
 import { StatusRail } from "@/components/layout/status-rail";
+import { WarmupBanner } from "@/components/layout/warmup-banner";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <div className="flex h-dvh flex-col">
             <StatusRail />
+            <WarmupBanner />
             <div className="flex min-h-0 flex-1 flex-col md:flex-row">
               <Suspense>
                 <SideNav />
