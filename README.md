@@ -1,10 +1,5 @@
 # AeroFleet
 
-A small airplane maintenance planner. It predicts how many more flights each engine has before it
-wears out, then schedules the ones that are running low into a limited number of hangar bays over
-the next two weeks.
-
-![screenshot](screenshot.png)
 
 ## How it works
 
@@ -24,18 +19,3 @@ and counts as late, and the plane is grounded until then. Each change takes one 
 
 You can change the number of bays and the buffer with the sliders, and the schedule updates live.
 
-## Running it
-
-```sh
-# retrain and regenerate web/public/fleet.json (optional, it's committed)
-pip install -r model/requirements.txt
-python model/train.py
-
-# website
-cd web
-npm install
-npm run dev
-npm test
-```
-
-It's a static site, so it deploys to Vercel (or anywhere) with no backend.
